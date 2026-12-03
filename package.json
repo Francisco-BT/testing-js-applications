@@ -1,0 +1,33 @@
+{
+  "name": "testing-js-applications",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev:api": "pnpm --filter api dev",
+    "dev:ui": "pnpm --filter ui dev",
+    "build": "pnpm -r --if-present build",
+    "build:api": "pnpm --filter api build",
+    "build:ui": "pnpm --filter ui build",
+    "test": "pnpm -r --if-present test",
+    "test:api": "pnpm --filter api test",
+    "test:ui": "pnpm --filter ui test",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "eslint": "^9.39.1",
+    "eslint-config-prettier": "^10.1.8",
+    "globals": "^16.5.0",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.46.4"
+  }
+}
