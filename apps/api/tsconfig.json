@@ -10,5 +10,5 @@
     "declaration": false,
     "declarationMap": false
   },
-  "include": ["src", "__tests__", "vitest.config.ts"]
+  "include": ["src", "__tests__", "vitest.config.ts", "testSetup.ts"]
 }

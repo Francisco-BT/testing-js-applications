@@ -7,8 +7,16 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run",
-    "test:watch": "vitest"
+    "test": "DOTENV_CONFIG_PATH=.env.test prisma migrate deploy && vitest run",
+    "test:watch": "DOTENV_CONFIG_PATH=.env.test prisma migrate deploy && vitest",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:migrate:test": "DOTENV_CONFIG_PATH=.env.test prisma migrate deploy",
+    "db:reset": "prisma migrate reset",
+    "db:reset:test": "DOTENV_CONFIG_PATH=.env.test prisma migrate reset",
+    "db:studio": "prisma studio",
+    "db:studio:test": "DOTENV_CONFIG_PATH=.env.test prisma studio"
   },
   "dependencies": {
     "@prisma/adapter-better-sqlite3": "^7.10.1",
