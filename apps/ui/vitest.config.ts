@@ -6,6 +6,6 @@ export default defineConfig({
   test: {
     name: "ui",
     environment: "jsdom",
-    include: ["src/**/*.test.{ts,tsx}"]
+    include: ["src/**/*.test.{ts,tsx}", "__tests__/**/*.test.{ts,tsx}"]
   }
 });

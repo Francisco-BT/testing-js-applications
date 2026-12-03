@@ -3,11 +3,9 @@
   "compilerOptions": {
     "lib": ["ES2022"],
     "types": ["node"],
-    "rootDir": "src",
-    "outDir": "dist",
-    "noEmit": false,
+    "noEmit": true,
     "declaration": false,
     "declarationMap": false
   },
-  "include": ["src"]
+  "include": ["src", "__tests__", "vitest.config.ts"]
 }

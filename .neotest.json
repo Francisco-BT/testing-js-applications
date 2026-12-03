@@ -1,0 +1,5 @@
+{
+  "vitest": {
+    "command": "pnpm exec vitest run"
+  }
+}
