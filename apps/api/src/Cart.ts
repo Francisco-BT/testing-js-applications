@@ -1,7 +1,18 @@
-export class Cart {
-  items: string[] = [];
+import { prisma } from './lib/prisma'
 
-  addToCart(item: string) {
-    this.items.push(item);
-  }
+export const createCart = (username: string) => {
+  return prisma.carts.create({
+    data: {
+      username
+    }
+  })
+}
+
+export const addItem = (cartId: number, itemName: string) => {
+  return prisma.cartsItems.create({
+    data: {
+      cartId,
+      itemName
+    }
+  })
 }

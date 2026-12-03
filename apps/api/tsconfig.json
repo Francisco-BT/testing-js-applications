@@ -3,6 +3,9 @@
   "compilerOptions": {
     "lib": ["ES2022"],
     "types": ["node"],
+    // ponytail: tsx/vitest, not raw `node dist/`. NodeNext would force .js in relative imports.
+    "module": "ESNext",
+    "moduleResolution": "bundler",
     "noEmit": true,
     "declaration": false,
     "declarationMap": false

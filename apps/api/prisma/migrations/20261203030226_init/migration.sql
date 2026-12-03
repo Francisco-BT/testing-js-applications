@@ -1,0 +1,13 @@
+-- CreateTable
+CREATE TABLE "Carts" (
+    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    "username" TEXT NOT NULL
+);
+
+-- CreateTable
+CREATE TABLE "CartsItems" (
+    "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+    "itemName" TEXT NOT NULL,
+    "cartId" INTEGER NOT NULL,
+    CONSTRAINT "CartsItems_cartId_fkey" FOREIGN KEY ("cartId") REFERENCES "Carts" ("id") ON DELETE RESTRICT ON UPDATE CASCADE
+);

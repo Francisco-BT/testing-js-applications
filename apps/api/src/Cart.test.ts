@@ -1,9 +1,13 @@
-import { Cart } from './Cart.js'
-import { test, assert } from 'vitest'
+import { createCart } from './cart'
+import { test, expect } from 'vitest'
+import { prisma } from './lib/prisma'
 
-test('The addToCart function can add an item to the cart', () => {
-  const cart = new Cart()
+test('createCart creates a cart for a username', async () => {
+  const username = 'Francisco BT'
+  await prisma.carts.deleteMany()
+  await createCart(username)
 
-  cart.addToCart('cheesecake')
-  assert.deepStrictEqual(cart.items, ['cheesecake'])
+  const result = await prisma.carts.findFirst({ where: { username } })
+
+  expect(result).toMatchObject({ username })
 })
