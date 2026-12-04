@@ -31,6 +31,7 @@
     "@types/express": "^5.0.3",
     "@types/isomorphic-fetch": "^0.0.39",
     "@types/node": "^24.19.4",
+    "@vitest/coverage-v8": "3.2.7",
     "isomorphic-fetch": "^3.0.0",
     "jest-extended": "^7.0.0",
     "prisma": "^7.10.1",
