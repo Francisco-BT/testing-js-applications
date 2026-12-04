@@ -1,8 +1,8 @@
 import { vi } from 'vitest'
 
 const logger = {
-  logInfo: vi.fn(),
-  logError: vi.fn()
+  log: vi.fn(),
+  error: vi.fn()
 }
 
 export default logger

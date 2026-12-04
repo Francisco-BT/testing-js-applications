@@ -4,6 +4,6 @@ const pinoInstance = pino()
 
 // pino methods need the logger as `this` — don't pass unbound refs
 export default {
-  logInfo: pinoInstance.info.bind(pinoInstance),
-  logError: pinoInstance.error.bind(pinoInstance)
+  log: pinoInstance.info.bind(pinoInstance),
+  error: pinoInstance.error.bind(pinoInstance)
 }

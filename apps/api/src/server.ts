@@ -1,14 +1,11 @@
 import express, { Router } from 'express'
 
+import { carts, addItemToCart } from './cartController'
+import { inventory } from './inventoryController'
+import { isApiError } from './api-error'
+
 const app = express()
 const router = Router()
-
-const carts = new Map<string, string[]>()
-const inventory = new Map<string, number>()
-
-const resetState = () => {
-  return carts.clear()
-}
 
 router.get('/carts/:username/items', (req, res) => {
   const cart = carts.get(req.params.username)
@@ -21,18 +18,18 @@ router.get('/carts/:username/items', (req, res) => {
 })
 
 router.post('/carts/:username/items/:item', (req, res) => {
-  const { username, item } = req.params
-  const isAvailable = (inventory.get(item) ?? 0) > 0
+  try {
+    const { username, item } = req.params
 
-  if (!isAvailable) {
-    return res.status(400).json({ message: `${item} is unavailable` })
+    const newItems = addItemToCart(username, item)
+    res.json(newItems)
+  } catch (e: unknown) {
+    if (isApiError(e)) {
+      return res.status(e.code).json({ message: e.message })
+    }
+
+    return res.status(500).send()
   }
-
-  const newItems = (carts.get(username) || []).concat(item)
-  carts.set(username, newItems)
-  inventory.set(item, (inventory.get(item) ?? 0) - 1)
-
-  res.json(newItems)
 })
 
 router.delete('/carts/:username/items/:item', (req, res) => {
@@ -52,4 +49,4 @@ router.delete('/carts/:username/items/:item', (req, res) => {
 app.use(router)
 const listeningApp = app.listen(3000)
 
-export { listeningApp as app, inventory, resetState, carts }
+export { listeningApp as app }

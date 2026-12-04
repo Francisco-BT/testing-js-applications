@@ -1,6 +1,8 @@
 import fetch from 'isomorphic-fetch'
 import { afterAll, beforeEach, describe, expect, test } from 'vitest'
-import { app, carts, inventory, resetState } from './server'
+import { app } from './server'
+import { carts } from './cartController'
+import { inventory } from './inventoryController'
 
 const apiRoot = 'http://localhost:3000'
 
@@ -18,7 +20,8 @@ const removeItem = (username: string, item: string) => {
 
 afterAll(() => app.close())
 beforeEach(() => {
-  resetState()
+  carts.clear()
+  inventory.clear()
 })
 
 describe('add items to a cart', () => {
