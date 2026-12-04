@@ -13,4 +13,17 @@ const addItemToCart = (username: string, item: string) => {
   return newItems
 }
 
-export { carts, addItemToCart }
+const complianceToItemLimit = (cart: string[]) => {
+  const unitsPerPrice = cart.reduce(
+    (itemMap, itemName) => {
+      const quantity = (itemMap[itemName] || 0) + 1
+
+      return { ...itemMap, [itemName]: quantity }
+    },
+    {} as Record<string, number>
+  )
+
+  return Object.values(unitsPerPrice).every((quantity) => quantity < 3)
+}
+
+export { carts, addItemToCart, complianceToItemLimit }
