@@ -1,6 +1,6 @@
 import { config } from 'dotenv'
 import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3'
-import { PrismaClient } from '../../generated/prisma/client'
+import { PrismaClient } from '../generated/prisma/client'
 
 // Vitest sets VITEST=true. DOTENV_CONFIG_PATH wins for CLI scripts.
 const envPath = process.env.DOTENV_CONFIG_PATH ?? (process.env.VITEST ? '.env.test' : '.env')

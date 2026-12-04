@@ -13,6 +13,7 @@
     "build": "pnpm -r --if-present build",
     "build:api": "pnpm --filter api build",
     "build:ui": "pnpm --filter ui build",
+    "start:api": "pnpm --filter api start",
     "test": "pnpm -r --if-present test",
     "test:api": "pnpm --filter api test",
     "test:ui": "pnpm --filter ui test",

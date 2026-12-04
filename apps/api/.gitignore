@@ -12,4 +12,5 @@ node_modules
 *.sqlite
 *.sqlite3
 
-/generated/prisma
+# Prisma client (generated into src so TS/build can see it; never commit)
+/src/generated/
