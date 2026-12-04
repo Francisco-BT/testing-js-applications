@@ -3,11 +3,35 @@ import express, { Router } from 'express'
 import { carts, addItemToCart } from './cartController'
 import { inventory } from './inventoryController'
 import { isApiError } from './api-error'
+import { authenticationMiddleware, hashPassword, users } from './authenticationController'
 
 const app = express()
 const router = Router()
 
 app.use(express.json())
+
+app.use(async (req, res, next) => {
+  console.log('>>> req is: ', req.url)
+  if (req.url.startsWith('/carts')) {
+    return await authenticationMiddleware(req, res, next)
+  }
+  next()
+})
+
+type PutUserBody = { email: string; password: string }
+router.put('/users/:username', (req, res) => {
+  const { username } = req.params
+  const { email, password }: PutUserBody = req.body
+
+  const userAlreadyExist = users.has(username)
+  if (userAlreadyExist) {
+    return res.status(409).json({ message: `${username} already exists` })
+  }
+
+  users.set(username, { email, passwordHash: hashPassword(password) })
+
+  res.json({ message: `${username} created successfully` })
+})
 
 router.get('/carts/:username/items', (req, res) => {
   const cart = carts.get(req.params.username)

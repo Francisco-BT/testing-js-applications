@@ -1,8 +1,9 @@
 export class ApiError extends Error {
-  code: number = 400
+  code: number
 
-  constructor(msg?: string) {
+  constructor(msg?: string, code = 400) {
     super(msg)
+    this.code = code
   }
 }
 

@@ -3,17 +3,29 @@ import { afterAll, beforeEach, describe, expect, test } from 'vitest'
 import { app } from './server'
 import { carts } from './cartController'
 import { inventory } from './inventoryController'
+import { hashPassword, users } from './authenticationController'
+
+const user = 'test_user'
+const password = 'a_password'
+const validAuth = Buffer.from(`${user}:${password}`).toString('base64')
+const authHeader = `Basic ${validAuth}`
+const createUser = () => {
+  users.set(user, { email: 'test_user@example.com', passwordHash: hashPassword(password) })
+}
 
 const addItem = (username: string, item: string) => {
-  return request(app).post(`/carts/${username}/items`).send({ item, quantity: 1 })
+  return request(app)
+    .post(`/carts/${username}/items`)
+    .set('authorization', authHeader)
+    .send({ item, quantity: 1 })
 }
 
 const getItems = (username: string) => {
-  return request(app).get(`/carts/${username}/items`)
+  return request(app).get(`/carts/${username}/items`).set('authorization', authHeader)
 }
 
 const removeItem = (username: string, item: string) => {
-  return request(app).delete(`/carts/${username}/items/${item}`)
+  return request(app).delete(`/carts/${username}/items/${item}`).set('authorization', authHeader)
 }
 
 afterAll(() => app.close())
@@ -22,12 +34,15 @@ beforeEach(() => {
   inventory.clear()
 })
 
+beforeEach(createUser)
+
 describe('add items to a cart', () => {
   test('adding available items', async () => {
     inventory.set('cheesecake', 3)
 
     const response = await request(app)
       .post(`/carts/test_user/items`)
+      .set('authorization', authHeader)
       .send({ item: 'cheesecake', quantity: 3 })
       .expect(200)
       .expect('Content-Type', /json/)
@@ -44,11 +59,43 @@ describe('add items to a cart', () => {
 
     const response = await request(app)
       .post(`/carts/test_user/items`)
+      .set('authorization', authHeader)
       .send({ item: 'cheesecake', quantity: 1 })
       .expect(400)
 
     expect(response.body).toEqual({ message: 'cheesecake is unavailable' })
     expect(carts.get('test_user')).toEqual([])
+  })
+})
+
+describe('create accounts', () => {
+  test('creating a new account', async () => {
+    users.clear()
+    const response = await request(app)
+      .put('/users/test_user')
+      .send({ email: 'test_user@example.org', password: 'a_password' })
+      .expect(200)
+      .expect('Content-Type', /json/)
+
+    expect(response.body).toEqual({ message: 'test_user created successfully' })
+    expect(users.get('test_user')).toEqual({
+      email: 'test_user@example.org',
+      passwordHash: hashPassword('a_password')
+    })
+  })
+
+  test('fails creating an existing user', async () => {
+    users.set('test_user', {
+      email: 'test_user@example.org',
+      passwordHash: hashPassword('a_password')
+    })
+
+    const response = await request(app)
+      .put('/users/test_user')
+      .send({ email: 'test_user@example.org', password: 'a_password' })
+      .expect(409)
+
+    expect(response.body).toEqual({ message: 'test_user already exists' })
   })
 })
 
