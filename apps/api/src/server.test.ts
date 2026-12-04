@@ -1,6 +1,6 @@
 import fetch from 'isomorphic-fetch'
-import { afterAll, beforeEach, expect, test } from 'vitest'
-import app, { resetState } from './server'
+import { afterAll, beforeEach, describe, expect, test } from 'vitest'
+import { app, carts, inventory, resetState } from './server'
 
 const apiRoot = 'http://localhost:3000'
 
@@ -19,6 +19,29 @@ const removeItem = (username: string, item: string) => {
 afterAll(() => app.close())
 beforeEach(() => {
   resetState()
+})
+
+describe('add items to a cart', () => {
+  test('adding available items', async () => {
+    inventory.set('cheesecake', 1)
+
+    const response = await fetch(`${apiRoot}/carts/test_user/items/cheesecake`, { method: 'POST' })
+
+    expect(response.status).toEqual(200)
+    expect(await response.json()).toEqual(['cheesecake'])
+    expect(inventory.get('cheesecake')).toEqual(0)
+  })
+
+  test('adding unavailable items', async () => {
+    carts.set('test_user', [])
+    inventory.set('cheesecake', 0)
+
+    const response = await fetch(`${apiRoot}/carts/test_user/items/cheesecake`, { method: 'POST' })
+
+    expect(response.status).toEqual(400)
+    expect(await response.json()).toEqual({ message: 'cheesecake is unavailable' })
+    expect(carts.get('test_user')).toEqual([])
+  })
 })
 
 test('adding items to a cart', async () => {
