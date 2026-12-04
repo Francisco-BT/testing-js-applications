@@ -7,6 +7,8 @@ import { isApiError } from './api-error'
 const app = express()
 const router = Router()
 
+app.use(express.json())
+
 router.get('/carts/:username/items', (req, res) => {
   const cart = carts.get(req.params.username)
 
@@ -17,19 +19,25 @@ router.get('/carts/:username/items', (req, res) => {
   return res.json(cart)
 })
 
-router.post('/carts/:username/items/:item', (req, res) => {
-  try {
-    const { username, item } = req.params
+type PostItemBody = { item: string; quantity: number }
+router.post('/carts/:username/items', (req, res) => {
+  const { username } = req.params
+  const { item, quantity }: PostItemBody = req.body
 
-    const newItems = addItemToCart(username, item)
-    res.json(newItems)
-  } catch (e: unknown) {
-    if (isApiError(e)) {
-      return res.status(e.code).json({ message: e.message })
+  let newItems: string[] = []
+  for (let i = 0; i < quantity; i++) {
+    try {
+      newItems = addItemToCart(username, item)
+    } catch (e) {
+      if (isApiError(e)) {
+        return res.status(e.code).json({ message: e.message })
+      }
+
+      return res.status(500).send()
     }
-
-    return res.status(500).send()
   }
+
+  res.json(newItems)
 })
 
 router.delete('/carts/:username/items/:item', (req, res) => {
