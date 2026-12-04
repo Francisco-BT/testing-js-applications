@@ -4,7 +4,8 @@ export default defineConfig({
   test: {
     name: 'api',
     environment: 'node',
-    setupFiles: ['./testSetup.ts'],
+    setupFiles: ['./vitest.setup.ts', './testsSetup.ts'],
+    globalSetup: [],
     include: ['src/**/*.test.ts', '__tests__/**/*.test.ts']
   }
 })

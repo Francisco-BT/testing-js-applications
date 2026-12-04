@@ -27,7 +27,10 @@
   "devDependencies": {
     "@types/better-sqlite3": "^9.6.0",
     "@types/express": "^5.0.3",
+    "@types/isomorphic-fetch": "^0.0.39",
     "@types/node": "^24.19.4",
+    "isomorphic-fetch": "^3.0.0",
+    "jest-extended": "^7.0.0",
     "prisma": "^7.10.1",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3",
