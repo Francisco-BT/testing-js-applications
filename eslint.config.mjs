@@ -12,7 +12,17 @@ export default defineConfig(
   {
     files: ['apps/api/**/*.{ts,mts,cts}'],
     languageOptions: {
-      globals: globals.node
+      globals: globals.node,
+      // no-floating-promises / no-misused-promises need type info
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname
+      }
+    },
+    rules: {
+      '@typescript-eslint/no-floating-promises': 'error',
+      // catches Promise used as boolean (e.g. if (asyncFn())) after sync→async
+      '@typescript-eslint/no-misused-promises': 'error'
     }
   },
   {

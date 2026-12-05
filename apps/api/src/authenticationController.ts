@@ -1,6 +1,6 @@
 import type { RequestHandler } from 'express'
 import crypto from 'node:crypto'
-import { ApiError } from './api-error'
+import { prisma } from './lib/prisma'
 
 const users = new Map<
   string,
@@ -17,16 +17,15 @@ const hashPassword = (password: string) => {
   return hash.digest('hex')
 }
 
-const credentialsAreValid = (username: string, password: string) => {
-  const userExists = users.has(username)
+const credentialsAreValid = async (username: string, password: string) => {
+  const user = await prisma.user.findUnique({ where: { username } })
+  console.log('>>> db user is: ', user)
 
-  if (!userExists) {
+  if (!user) {
     return false
   }
 
-  const currentPasswordHash = users.get(username)?.passwordHash
-
-  return hashPassword(password) === currentPasswordHash
+  return hashPassword(password) === user.passwordHash
 }
 
 const authenticationMiddleware: RequestHandler = async (req, res, next) => {
@@ -39,7 +38,7 @@ const authenticationMiddleware: RequestHandler = async (req, res, next) => {
 
     const [username, password] = credentials.split(':')
 
-    if (!credentialsAreValid(username ?? '', password ?? '')) {
+    if (!(await credentialsAreValid(username ?? '', password ?? ''))) {
       throw new Error('invalid credentials')
     }
   } catch {

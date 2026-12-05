@@ -6,7 +6,8 @@ import {
   hashPassword,
   users
 } from './authenticationController'
-import { expect, describe, test, vi } from 'vitest'
+import { expect, describe, test, vi, beforeEach } from 'vitest'
+import { prisma } from './lib/prisma'
 
 describe('hashPassword', () => {
   test('hashing passwords', () => {
@@ -21,13 +22,16 @@ describe('hashPassword', () => {
 })
 
 describe('credentialsAreValid', () => {
-  test('validating credentials', () => {
-    users.set('test_user', {
-      email: 'test_user@example.org',
-      passwordHash: hashPassword('a_password')
+  test('validating credentials', async () => {
+    await prisma.user.create({
+      data: {
+        username: 'test_user',
+        email: 'test_user@example.com',
+        passwordHash: hashPassword('a_password')
+      }
     })
 
-    const hasValidCredentials = credentialsAreValid('test_user', 'a_password')
+    const hasValidCredentials = await credentialsAreValid('test_user', 'a_password')
     expect(hasValidCredentials).toBe(true)
   })
 })
@@ -52,9 +56,12 @@ describe('authenticationMiddleware', () => {
   })
 
   test('call next function when credentials are valid', async () => {
-    users.set('test_user', {
-      email: 'test_user@example.com',
-      passwordHash: hashPassword('a_password')
+    await prisma.user.create({
+      data: {
+        username: 'test_user',
+        email: 'test_user@example.com',
+        passwordHash: hashPassword('a_password')
+      }
     })
     const validAuth = Buffer.from('test_user:a_password').toString('base64')
 
