@@ -1,25 +1,30 @@
-import { inventory } from './inventoryController'
-import { carts, addItemToCart, complianceToItemLimit } from './cartController'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { addItemToCart, complianceToItemLimit, findCart } from './cartController'
+import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { ApiError } from './api-error'
 import logger from './lib/logger'
+import { prisma } from './lib/prisma'
+import { hashPassword } from './authenticationController'
+import type { User } from './generated/prisma/client'
+import { createInventory } from './inventoryController'
 
 vi.mock('./lib/logger')
 
-afterEach(() => {
-  inventory.clear()
-})
-afterEach(() => {
-  carts.clear()
+const createUser = (username: string) => {
+  return prisma.user.create({
+    data: { username, email: 'test_user@example.org', passwordHash: hashPassword('a_password') }
+  })
+}
+
+let testUser: User
+
+beforeEach(async () => {
+  testUser = await createUser('test_user')
 })
 
 describe('addItemToCart', () => {
-  test('adding unavailable items to cart', () => {
-    carts.set('test_user', [])
-    inventory.set('cheesecake', 0)
-
+  test('adding unavailable items to cart', async () => {
     try {
-      addItemToCart('test_user', 'cheesecake')
+      await addItemToCart(testUser.id, 'cheesecake')
     } catch (e) {
       const expectedError = new ApiError('cheesecake is unavailable')
       expectedError.code = 400
@@ -27,16 +32,17 @@ describe('addItemToCart', () => {
       expect(e).toEqual(expectedError)
     }
 
-    expect(carts.get('test_user')).toEqual([])
+    const userCart = await findCart(testUser.id)
+
+    expect(userCart).toEqual([])
     expect.assertions(2)
   })
 
-  test('logging added items', () => {
-    carts.set('test_user', [])
-    inventory.set('cheesecake', 1)
+  test('logging added items', async () => {
+    await createInventory('cheesecake')
+    await addItemToCart(testUser.id, 'cheesecake')
 
-    addItemToCart('test_user', 'cheesecake')
-    expect(logger.log).toHaveBeenCalledWith("cheesecake added to test_user's cart")
+    expect(logger.log).toHaveBeenCalledWith(`cheesecake added to ${testUser.id}'s cart`)
   })
 })
 

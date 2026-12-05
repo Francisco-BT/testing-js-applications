@@ -1,16 +1,25 @@
-import { removeFromInventory } from './inventoryController'
+import { addToInventory, removeFromInventory } from './inventoryController'
 import logger from './lib/logger'
+import { prisma } from './lib/prisma'
 
-const carts = new Map<string, string[]>()
+const findCart = async (userId: number) => {
+  return prisma.cartItem.findMany({ where: { userId } })
+}
 
-const addItemToCart = (username: string, item: string) => {
-  removeFromInventory(item)
+const addItemToCart = async (userId: number, item: string) => {
+  await removeFromInventory(item)
 
-  const newItems = (carts.get(username) || []).concat(item)
-  carts.set(username, newItems)
-  logger.log(`${item} added to ${username}'s cart`)
+  await prisma.cartItem.create({ data: { userId, itemName: item, quantity: 1 } })
 
-  return newItems
+  logger.log(`${item} added to ${userId}'s cart`)
+
+  return findCart(userId)
+}
+
+const removeItemFromCart = async (item: string, itemId: number) => {
+  await prisma.cartItem.delete({ where: { id: itemId } })
+
+  await addToInventory(item, 1)
 }
 
 const complianceToItemLimit = (cart: string[]) => {
@@ -26,4 +35,4 @@ const complianceToItemLimit = (cart: string[]) => {
   return Object.values(unitsPerPrice).every((quantity) => quantity < 3)
 }
 
-export { carts, addItemToCart, complianceToItemLimit }
+export { addItemToCart, complianceToItemLimit, findCart, removeItemFromCart }

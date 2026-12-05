@@ -1,30 +1,49 @@
 import { ApiError } from './api-error'
+import { prisma } from './lib/prisma'
 import logger from './lib/logger'
 
-const inventory = new Map<string, number>()
+const createInventory = (itemName: string, quantity = 1) => {
+  return prisma.inventory.create({ data: { itemName, quantity } })
+}
 
-const removeFromInventory = (item: string) => {
-  if (!inventory.has(item) || !(inventory.get(item) ?? 0 > 0)) {
+const findInventory = (itemName: string) => {
+  return prisma.inventory.findUnique({ where: { itemName } })
+}
+
+const findInventoryOrThrow = (itemName: string) => {
+  return prisma.inventory.findUniqueOrThrow({ where: { itemName } })
+}
+
+const removeFromInventory = async (item: string) => {
+  const inventory = await findInventory(item)
+
+  if (!inventory || !(inventory.quantity > 0)) {
     const err = new ApiError(`${item} is unavailable`)
     err.code = 400
 
     throw err
   }
 
-  inventory.set(item, (inventory.get(item) ?? 0) - 1)
+  await prisma.inventory.update({
+    data: { quantity: { decrement: 1 } },
+    where: { id: inventory.id }
+  })
 }
 
-const addToInventory = (item: string, quantity: number) => {
+const addToInventory = async (item: string, quantity: number) => {
   if (typeof quantity !== 'number') {
     throw new Error('quantity must be a number')
   }
 
-  const currentQuantity = inventory.get(item) || 0
-  const newQuantity = currentQuantity + quantity
-  inventory.set(item, newQuantity)
-  logger.logInfo({ item, quantity }, 'item added to the inventory')
+  const inventory = await findInventoryOrThrow(item)
 
-  return newQuantity
+  await prisma.inventory.update({
+    data: { quantity: { increment: quantity } },
+    where: { id: inventory.id }
+  })
+  logger.log({ item, quantity }, 'item added to the inventory')
+
+  return inventory.quantity + quantity
 }
 
-export { inventory, addToInventory, removeFromInventory }
+export { addToInventory, removeFromInventory, findInventory, createInventory }

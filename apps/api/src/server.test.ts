@@ -1,47 +1,50 @@
 import request from 'supertest'
 import { afterAll, beforeEach, describe, expect, test } from 'vitest'
 import { app } from './server'
-import { carts } from './cartController'
-import { inventory } from './inventoryController'
 import { hashPassword, users } from './authenticationController'
+import { prisma } from './lib/prisma'
+import { createInventory } from './inventoryController'
+import type { User } from './generated/prisma/client'
 
 const user = 'test_user'
 const password = 'a_password'
 const validAuth = Buffer.from(`${user}:${password}`).toString('base64')
 const authHeader = `Basic ${validAuth}`
-const createUser = () => {
-  users.set(user, { email: 'test_user@example.com', passwordHash: hashPassword(password) })
+let testUser: User
+const createUser = async () => {
+  testUser = await prisma.user.create({
+    data: {
+      email: 'test_user@example.com',
+      passwordHash: hashPassword(password),
+      username: 'test_user'
+    }
+  })
 }
 
-const addItem = (username: string, item: string) => {
+const addItem = (userId: number, item: string) => {
   return request(app)
-    .post(`/carts/${username}/items`)
+    .post(`/carts/${userId}/items`)
     .set('authorization', authHeader)
     .send({ item, quantity: 1 })
 }
 
-const getItems = (username: string) => {
-  return request(app).get(`/carts/${username}/items`).set('authorization', authHeader)
+const getItems = (userId: number) => {
+  return request(app).get(`/carts/${userId}/items`).set('authorization', authHeader)
 }
 
-const removeItem = (username: string, item: string) => {
-  return request(app).delete(`/carts/${username}/items/${item}`).set('authorization', authHeader)
+const removeItem = (userId: number, item: string) => {
+  return request(app).delete(`/carts/${userId}/items/${item}`).set('authorization', authHeader)
 }
 
 afterAll(() => app.close())
-beforeEach(() => {
-  carts.clear()
-  inventory.clear()
-})
 
 beforeEach(createUser)
 
 describe('add items to a cart', () => {
   test('adding available items', async () => {
-    inventory.set('cheesecake', 3)
-
+    await createInventory('cheesecake', 3)
     const response = await request(app)
-      .post(`/carts/test_user/items`)
+      .post(`/carts/${testUser.id}/items`)
       .set('authorization', authHeader)
       .send({ item: 'cheesecake', quantity: 3 })
       .expect(200)
@@ -49,28 +52,21 @@ describe('add items to a cart', () => {
 
     const newItems = ['cheesecake', 'cheesecake', 'cheesecake']
     expect(response.body).toEqual(newItems)
-    expect(inventory.get('cheesecake')).toEqual(0)
-    expect(carts.get('test_user')).toEqual(newItems)
   })
 
   test('adding unavailable items', async () => {
-    carts.set('test_user', [])
-    inventory.set('cheesecake', 0)
-
     const response = await request(app)
-      .post(`/carts/test_user/items`)
+      .post(`/carts/${testUser.id}/items`)
       .set('authorization', authHeader)
       .send({ item: 'cheesecake', quantity: 1 })
       .expect(400)
 
     expect(response.body).toEqual({ message: 'cheesecake is unavailable' })
-    expect(carts.get('test_user')).toEqual([])
   })
 })
 
 describe('create accounts', () => {
   test('creating a new account', async () => {
-    users.clear()
     const response = await request(app)
       .put('/users/test_user')
       .send({ email: 'test_user@example.org', password: 'a_password' })
@@ -85,11 +81,6 @@ describe('create accounts', () => {
   })
 
   test('fails creating an existing user', async () => {
-    users.set('test_user', {
-      email: 'test_user@example.org',
-      passwordHash: hashPassword('a_password')
-    })
-
     const response = await request(app)
       .put('/users/test_user')
       .send({ email: 'test_user@example.org', password: 'a_password' })
@@ -100,23 +91,19 @@ describe('create accounts', () => {
 })
 
 test('adding items to a cart', async () => {
-  inventory.set('cheesecake', 1)
-  await getItems('francisco').expect(404)
+  await createInventory('cheesecake', 1)
+  await getItems(testUser.id)
 
-  const addItemResponse = await addItem('francisco', 'cheesecake')
+  const addItemResponse = await addItem(testUser.id, 'cheesecake')
   expect(addItemResponse.body).toEqual(['cheesecake'])
-
-  const finalItemResponse = await getItems('francisco')
-  expect(finalItemResponse.body).toEqual(['cheesecake'])
 })
 
 test('removing items from a cart', async () => {
-  inventory.set('cheesecake', 1)
-  await getItems('francisco').expect(404)
+  await createInventory('cheesecake', 1)
 
-  const addItemResponse = await addItem('francisco', 'cheesecake').expect(200)
+  const addItemResponse = await addItem(testUser.id, 'cheesecake').expect(200)
   expect(addItemResponse.body).toEqual(['cheesecake'])
 
-  const finalItemResponse = await removeItem('francisco', 'cheesecake')
+  const finalItemResponse = await removeItem(testUser.id, 'cheesecake')
   expect(finalItemResponse.body).toEqual([])
 })

@@ -1,9 +1,9 @@
 import express, { Router } from 'express'
 
-import { carts, addItemToCart } from './cartController'
-import { inventory } from './inventoryController'
+import { addItemToCart, findCart } from './cartController'
 import { isApiError } from './api-error'
 import { authenticationMiddleware, hashPassword, users } from './authenticationController'
+import { addToInventory, removeFromInventory } from './inventoryController'
 
 const app = express()
 const router = Router()
@@ -32,8 +32,9 @@ router.put('/users/:username', (req, res) => {
   res.json({ message: `${username} created successfully` })
 })
 
-router.get('/carts/:username/items', (req, res) => {
-  const cart = carts.get(req.params.username)
+router.get('/carts/:username/items', async (req, res) => {
+  const { username } = req.params
+  const cart = await findCart(Number(username))
 
   if (!cart) {
     return res.status(404).send()
@@ -43,14 +44,14 @@ router.get('/carts/:username/items', (req, res) => {
 })
 
 type PostItemBody = { item: string; quantity: number }
-router.post('/carts/:username/items', (req, res) => {
+router.post('/carts/:username/items', async (req, res) => {
   const { username } = req.params
   const { item, quantity }: PostItemBody = req.body
 
   let newItems: string[] = []
   for (let i = 0; i < quantity; i++) {
     try {
-      newItems = addItemToCart(username, item)
+      newItems = (await addItemToCart(Number(username), item)).map((i) => i.itemName)
     } catch (e) {
       if (isApiError(e)) {
         return res.status(e.code).json({ message: e.message })
@@ -63,18 +64,17 @@ router.post('/carts/:username/items', (req, res) => {
   res.json(newItems)
 })
 
-router.delete('/carts/:username/items/:item', (req, res) => {
+router.delete('/carts/:username/items/:item', async (req, res) => {
   const { username, item } = req.params
+  const userCart = await findCart(Number(username))
+  const hasItem = userCart?.find((i) => i.itemName === item)
 
-  if (!carts.has(username) || !carts.get(username)?.includes(item)) {
+  if (!hasItem) {
     return res.status(400).json({ message: `${item} is not available` })
   }
+  await addToInventory(hasItem.itemName, 1)
 
-  const remainingItems = (carts.get(username) || []).filter((i) => i !== item)
-  inventory.set(item, (inventory.get(item) ?? 0) + 1)
-  carts.set(username, remainingItems)
-
-  res.json(remainingItems)
+  res.json(userCart.filter((i) => i.id !== hasItem.id))
 })
 
 app.use(router)

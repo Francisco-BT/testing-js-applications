@@ -3,10 +3,9 @@ import type { NextFunction, Request, Response } from 'express'
 import {
   authenticationMiddleware,
   credentialsAreValid,
-  hashPassword,
-  users
+  hashPassword
 } from './authenticationController'
-import { expect, describe, test, vi, beforeEach } from 'vitest'
+import { expect, describe, test, vi } from 'vitest'
 import { prisma } from './lib/prisma'
 
 describe('hashPassword', () => {
