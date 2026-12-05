@@ -19,7 +19,6 @@ const hashPassword = (password: string) => {
 
 const credentialsAreValid = async (username: string, password: string) => {
   const user = await prisma.user.findUnique({ where: { username } })
-  console.log('>>> db user is: ', user)
 
   if (!user) {
     return false

@@ -11,7 +11,6 @@ const router = Router()
 app.use(express.json())
 
 app.use(async (req, res, next) => {
-  console.log('>>> req is: ', req.url)
   if (req.url.startsWith('/carts')) {
     return await authenticationMiddleware(req, res, next)
   }

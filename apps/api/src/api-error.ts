@@ -8,6 +8,5 @@ export class ApiError extends Error {
 }
 
 export function isApiError(e: unknown): e is ApiError {
-  console.log('>>> Is isApiError: ', { isObject: typeof e === 'object', error: e instanceof Error })
   return typeof e === 'object' && e instanceof Error && 'code' in e && 'message' in e
 }
